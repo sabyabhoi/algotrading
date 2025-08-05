@@ -184,6 +184,9 @@ class DataManager:
                 # Ensure the index is datetime
                 if not isinstance(data.index, pd.DatetimeIndex):
                     data.index = pd.to_datetime(data.index)
+                # Reset frequency to match original data format
+                if hasattr(data.index, 'freq') and data.index.freq is None:
+                    data.index.freq = pd.infer_freq(data.index)
                 return data
             except Exception as e:
                 print(f"Warning: Failed to load cache file {cache_file}: {e}")
