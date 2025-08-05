@@ -195,6 +195,39 @@ class MomentumStrategy(Strategy):
         return signals
 
 
+class BuyAndHoldStrategy(Strategy):
+    """Simple buy and hold strategy for baseline comparison."""
+    
+    def __init__(self):
+        super().__init__(
+            name="Buy and Hold",
+            parameters={}
+        )
+    
+    def generate_signals(self, data: pd.DataFrame) -> pd.DataFrame:
+        """Generate buy and hold signals - buy once at the beginning."""
+        signals = pd.DataFrame(index=data.index)
+        signals['price'] = data['Close']
+        
+        # Initialize signal column
+        signals['signal'] = 0
+        
+        # Buy signal on the first valid day (after any NaN values)
+        first_valid_idx = data['Close'].first_valid_index()
+        if first_valid_idx is not None:
+            signals.loc[first_valid_idx, 'signal'] = 1
+        
+        # Generate position changes
+        signals['positions'] = signals['signal'].diff()
+        
+        self.signals = signals
+        return signals
+    
+    def validate_parameters(self) -> bool:
+        """Validate strategy parameters."""
+        return True  # No parameters to validate
+
+
 class StrategyManager:
     """Manages multiple strategies and their execution."""
     
