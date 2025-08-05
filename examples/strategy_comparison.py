@@ -88,6 +88,19 @@ def main():
         comparison_df = pd.DataFrame(comparison_data)
         print(comparison_df.to_string(index=False))
         
+        # Export results to CSV
+        print(f"\nExporting results to CSV files...")
+        
+        # Export individual strategy returns
+        for strategy_name, result in results.items():
+            filename = f"{symbol}_{strategy_name.replace(' ', '_').lower()}_returns.csv"
+            backtest_engine.export_strategy_returns_csv(result, filename)
+        
+        # Export strategy comparison
+        comparison_file, summary_file = backtest_engine.export_strategy_comparison_csv(
+            strategies, data, symbol, f"{symbol}_strategy_comparison.csv"
+        )
+        
         # Plot comparison
         plot_strategy_comparison(results, data, symbol)
         
@@ -95,6 +108,7 @@ def main():
         print(f"- Buy and Hold provides a simple baseline for comparison")
         print(f"- Active strategies may outperform or underperform depending on market conditions")
         print(f"- Consider transaction costs and complexity when choosing strategies")
+        print(f"- CSV files generated in 'results/' directory for further analysis")
         
     except Exception as e:
         print(f"Error: {e}")
